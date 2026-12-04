@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D LAB — Conversor 2D para 3D Local</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Cabeçalho -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" />
+            <path d="M12 22V12" />
+            <path d="M21 7L12 12L3 7" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">3D LAB</span>
+          <span class="brand-tag">PROCESSAMENTO LOCAL 2D PARA 3D</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status-pill" id="statusPill">
+          <span class="status-dot"></span>
+          <span id="statusText">Aguardando imagens</span>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btnExportTop" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Baixar .GLB</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Área Principal -->
+    <main class="workspace">
+      <!-- Painel Lateral de Controle -->
+      <aside class="sidebar">
+        <section class="panel-section">
+          <div class="section-header">
+            <h2>1. Imagens em T-Pose (Fundo Verde)</h2>
+            <button type="button" class="btn-link" id="btnClearAll">Limpar tudo</button>
+          </div>
+          <p class="section-desc">
+            Nomeie os arquivos como <code>front.png</code>, <code>back.png</code>, <code>left.png</code> e <code>right.png</code> para reconhecimento automático ou clique em cada face.
+          </p>
+
+          <!-- Área de Upload Múltiplo -->
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Selecionar ou arrastar imagens">
+            <input type="file" id="multiFileInput" accept="image/*" multiple hidden />
+            <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span class="dropzone-title">Arraste os arquivos aqui ou clique para enviar</span>
+            <span class="dropzone-sub">Suporta front, back, left e right (.png, .jpg, .webp)</span>
+          </div>
+
+          <!-- Grade das 4 Faces -->
+          <div class="faces-grid">
+            <div class="face-card" data-face="front">
+              <input type="file" class="face-input" accept="image/*" hidden />
+              <div class="face-preview">
+                <canvas class="face-canvas"></canvas>
+                <div class="face-placeholder">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="7" r="3" />
+                    <path d="M4 11h16M12 10v6m0 0l-3 5m3-5l3 5" stroke-linecap="round" />
+                  </svg>
+                  <span>front.png</span>
+                </div>
+              </div>
+              <div class="face-footer">
+                <span class="face-label">FRONT</span>
+                <button type="button" class="face-remove" title="Remover imagem" aria-label="Remover imagem frontal">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="face-card" data-face="back">
+              <input type="file" class="face-input" accept="image/*" hidden />
+              <div class="face-preview">
+                <canvas class="face-canvas"></canvas>
+                <div class="face-placeholder">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="7" r="3" />
+                    <path d="M4 11h16M12 10v6m0 0l-3 5m3-5l3 5" stroke-linecap="round" />
+                  </svg>
+                  <span>back.png</span>
+                </div>
+              </div>
+              <div class="face-footer">
+                <span class="face-label">BACK</span>
+                <button type="button" class="face-remove" title="Remover imagem" aria-label="Remover imagem traseira">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="face-card" data-face="left">
+              <input type="file" class="face-input" accept="image/*" hidden />
+              <div class="face-preview">
+                <canvas class="face-canvas"></canvas>
+                <div class="face-placeholder">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="7" r="3" />
+                    <path d="M12 10v6m0 0l-2 5m2-5l2 5" stroke-linecap="round" />
+                  </svg>
+                  <span>left.png</span>
+                </div>
+              </div>
+              <div class="face-footer">
+                <span class="face-label">LEFT</span>
+                <button type="button" class="face-remove" title="Remover imagem" aria-label="Remover imagem esquerda">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="face-card" data-face="right">
+              <input type="file" class="face-input" accept="image/*" hidden />
+              <div class="face-preview">
+                <canvas class="face-canvas"></canvas>
+                <div class="face-placeholder">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="7" r="3" />
+                    <path d="M12 10v6m0 0l-2 5m2-5l2 5" stroke-linecap="round" />
+                  </svg>
+                  <span>right.png</span>
+                </div>
+              </div>
+              <div class="face-footer">
+                <span class="face-label">RIGHT</span>
+                <button type="button" class="face-remove" title="Remover imagem" aria-label="Remover imagem direita">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Ajustes de Chroma Key -->
+        <section class="panel-section">
+          <div class="section-header">
+            <h2>2. Recorte de Fundo Verde</h2>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Tolerância Chroma Key</span>
+              <span class="control-val" id="valChroma">38</span>
+            </div>
+            <input type="range" id="rangeChroma" min="10" max="110" value="38" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Suavização de Borda</span>
+              <span class="control-val" id="valSoftness">20</span>
+            </div>
+            <input type="range" id="rangeSoftness" min="0" max="60" value="20" />
+          </div>
+        </section>
+
+        <!-- Ajustes de Reconstrução 3D -->
+        <section class="panel-section">
+          <div class="section-header">
+            <h2>3. Parâmetros da Malha 3D</h2>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Resolução da Malha</span>
+            </div>
+            <div class="segmented-control" id="resSelector">
+              <button type="button" class="seg-btn" data-res="64">Rápida</button>
+              <button type="button" class="seg-btn active" data-res="88">Padrão</button>
+              <button type="button" class="seg-btn" data-res="112">Alta</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Volume / Profundidade Z</span>
+              <span class="control-val" id="valDepth">1.15</span>
+            </div>
+            <input type="range" id="rangeDepth" min="0.50" max="2.00" step="0.05" value="1.15" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Suavização da Superfície</span>
+              <span class="control-val" id="valSmooth">3</span>
+            </div>
+            <input type="range" id="rangeSmooth" min="0" max="8" step="1" value="3" />
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="chkFlipSideZ" />
+            <span>Espelhar eixo Z nas vistas laterais (left/right)</span>
+          </label>
+        </section>
+
+        <!-- Botão Gerar -->
+        <div class="sidebar-footer">
+          <button type="button" class="btn btn-primary btn-generate" id="btnGenerate" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2" />
+              <polyline points="2 17 12 22 22 17" />
+              <polyline points="2 12 12 17 22 12" />
+            </svg>
+            <span>Gerar Modelo 3D</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Visualizador 3D -->
+      <section class="viewport-container" id="viewportContainer">
+        <canvas id="threeCanvas"></canvas>
+
+        <!-- Telemetria da Malha -->
+        <div class="telemetry-bar" id="telemetryBar">
+          <div class="telemetry-item">
+            <span class="tel-label">VÉRTICES</span>
+            <span class="tel-value" id="statVertices">0</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="tel-label">TRIÂNGULOS</span>
+            <span class="tel-value" id="statTriangles">0</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="tel-label">TEMPO</span>
+            <span class="tel-value" id="statTime">0 ms</span>
+          </div>
+        </div>
+
+        <!-- Barra de Ferramentas do Viewport -->
+        <div class="viewport-toolbar">
+          <button type="button" class="tool-btn" id="btnWireframe" title="Alternar Wireframe" aria-label="Alternar Wireframe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="12" y1="3" x2="12" y2="21" />
+            </svg>
+          </button>
+
+          <button type="button" class="tool-btn" id="btnAutoRotate" title="Rotação Automática" aria-label="Rotação Automática">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+              <path d="M21 3v5h-5" />
+            </svg>
+          </button>
+
+          <button type="button" class="tool-btn" id="btnToggleBg" title="Alternar Fundo do Viewport" aria-label="Alternar Fundo do Viewport">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 3v18" />
+              <path d="M12 8l5-3M12 12l6-3M12 16l5-3" />
+            </svg>
+          </button>
+
+          <button type="button" class="tool-btn" id="btnResetCam" title="Centralizar Câmera" aria-label="Centralizar Câmera">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+            </svg>
+          </button>
+
+          <div class="tool-divider"></div>
+
+          <button type="button" class="tool-btn tool-btn-accent" id="btnExportBottom" disabled title="Baixar modelo .GLB" aria-label="Baixar modelo .GLB">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>.GLB</span>
+          </button>
+        </div>
+
+        <!-- Estado Inicial Vazio -->
+        <div class="viewport-overlay" id="emptyOverlay">
+          <div class="empty-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z" />
+              <path d="M12 22V12" />
+              <path d="M21 7L12 12L3 7" />
+            </svg>
+            <h3>Visualizador 3D LAB</h3>
+            <p>Envie as imagens com fundo verde (<code>front</code>, <code>back</code>, <code>left</code>, <code>right</code>) e clique em <strong>Gerar Modelo 3D</strong>.</p>
+          </div>
+        </div>
+
+        <!-- Carregamento Local -->
+        <div class="viewport-overlay hidden" id="loadingOverlay">
+          <div class="loading-box">
+            <svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9" stroke-opacity="0.2" />
+              <path d="M21 12a9 9 0 0 0-9-9" stroke-linecap="round" />
+            </svg>
+            <span id="loadingText">Processando volume 3D localmente...</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
